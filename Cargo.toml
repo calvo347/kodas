@@ -1,0 +1,17 @@
+[package]
+name = "kodas"
+version = "0.1.0"
+edition = "2021"
+description = "Kodas: a UCI chess engine written in Rust (bitboards + alpha-beta + PeSTO eval)"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[[bin]]
+name = "kodas"
+path = "src/main.rs"
