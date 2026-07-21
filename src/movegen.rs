@@ -90,15 +90,19 @@ pub fn generate_captures(board: &mut Board) -> MoveList {
 fn generate_pseudo(board: &Board, list: &mut MoveList) {
     let us = board.side;
     let own = board.color_bb[us.index()];
-    let enemy = board.color_bb[us.opponent().index()];
+    // Never generate captures of the opposing king: this can only arise from
+    // an illegal position, and allowing it would leave a king bitboard empty.
+    let enemy_king = board.pieces_of(us.opponent(), PieceType::King);
+    let enemy = board.color_bb[us.opponent().index()] & !enemy_king;
+    let blocked = own | enemy_king;
     let occ = board.occupancy;
 
     gen_pawns(board, list, us, enemy, occ);
-    gen_knights(board, list, us, own);
-    gen_king(board, list, us, own);
-    gen_sliders(board, list, us, own, occ, PieceType::Bishop);
-    gen_sliders(board, list, us, own, occ, PieceType::Rook);
-    gen_sliders(board, list, us, own, occ, PieceType::Queen);
+    gen_knights(board, list, us, blocked);
+    gen_king(board, list, us, blocked);
+    gen_sliders(board, list, us, blocked, occ, PieceType::Bishop);
+    gen_sliders(board, list, us, blocked, occ, PieceType::Rook);
+    gen_sliders(board, list, us, blocked, occ, PieceType::Queen);
     gen_castles(board, list, us, occ);
 }
 
